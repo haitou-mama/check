@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>高配当株30秒チェック表</title>
+<style>
+:root{
+  --bg:#faf7f2; --card:#ffffff; --ink:#2b2622; --sub:#6d645c; --line:#e6ded4;
+  --accent:#b5653a; --accent-soft:#f6e7dc;
+  --ok:#2f7d4f; --ok-bg:#e3f2e8; --mid:#9a6a00; --mid-bg:#fbf0d4; --ng:#b23b3b; --ng-bg:#f8e1e1;
+  --na:#6d645c; --na-bg:#eeeae5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1a18; --card:#26231f; --ink:#f1ebe4; --sub:#b3a99f; --line:#3a352f;
+    --accent:#e09a6c; --accent-soft:#3a2b21;
+    --ok:#7fd3a0; --ok-bg:#1f3428; --mid:#f0c46a; --mid-bg:#3a3020; --ng:#f09a9a; --ng-bg:#3d2424;
+    --na:#b3a99f; --na-bg:#2f2b27;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1c1a18; --card:#26231f; --ink:#f1ebe4; --sub:#b3a99f; --line:#3a352f;
+  --accent:#e09a6c; --accent-soft:#3a2b21;
+  --ok:#7fd3a0; --ok-bg:#1f3428; --mid:#f0c46a; --mid-bg:#3a3020; --ng:#f09a9a; --ng-bg:#3d2424;
+  --na:#b3a99f; --na-bg:#2f2b27;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;font-size:17px;line-height:1.7}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+header h1{font-size:24px;line-height:1.4;margin:8px 0 4px}
+header p{margin:0;color:var(--sub);font-size:15px}
+.tabs{display:flex;gap:8px;margin:20px 0 12px}
+.tabs button{flex:1;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:14px 0}
+.card h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:700;flex:none}
+.where{font-size:14px;color:var(--sub);margin:2px 0 12px}
+.where b{color:var(--ink);font-weight:600}
+label{display:block;font-size:15px;font-weight:600;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>div{flex:1;min-width:120px}
+input[type=text],input[type=number],select{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.unit{position:relative}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:15px;pointer-events:none}
+.unit input{padding-right:40px}
+.choices{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+.choices label{margin:0;font-weight:500;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.choices input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.choices label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.btn{display:inline-block;padding:12px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:8px 12px;font-size:14px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.judge{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:flex-start;background:var(--na-bg);color:var(--na)}
+.judge .mark{font-size:22px;font-weight:800;line-height:1.2;flex:none;width:28px;text-align:center}
+.judge.ok{background:var(--ok-bg);color:var(--ok)}
+.judge.mid{background:var(--mid-bg);color:var(--mid)}
+.judge.ng{background:var(--ng-bg);color:var(--ng)}
+.judge p{margin:0;color:var(--ink)}
+.calc{font-size:14px;color:var(--sub);margin-top:6px}
+.summary{border:2px solid var(--accent)}
+.score{display:flex;gap:8px;margin:10px 0}
+.score div{flex:1;text-align:center;border-radius:12px;padding:8px 4px}
+.score b{display:block;font-size:26px;line-height:1.2}
+.score .ok{background:var(--ok-bg);color:var(--ok)}.score .mid{background:var(--mid-bg);color:var(--mid)}.score .ng{background:var(--ng-bg);color:var(--ng)}
+.tip{font-size:14px;color:var(--sub);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600}
+.marks{white-space:nowrap;letter-spacing:1px}
+.bar{height:10px;border-radius:5px;background:var(--accent);min-width:2px}
+.warn{color:var(--ng);font-weight:600}
+footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>高配当株30秒チェック表</h1>
+  <p>IR BANKの「決算まとめ」を見ながら数字と答えを入れると、7つのポイントと「もう一歩」の2つを○△×で判定します。</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="check">1社をチェック</button>
+  <button role="tab" aria-selected="false" data-tab="list">候補リスト</button>
+</div>
+
+<main id="tab-check">
+  <section class="card">
+    <h2><span class="num">0</span>調べる会社</h2>
+    <div class="row">
+      <div><label for="code">銘柄コード</label><input id="code" type="text" inputmode="text" autocomplete="off" placeholder="例：1234" maxlength="5"></div>
+      <div><label for="name">会社名（メモ）</label><input id="name" type="text" autocomplete="off" placeholder="あとで見分ける用"></div>
+    </div>
+    <div class="actions"><a id="irlink" class="btn" target="_blank" rel="noopener noreferrer" aria-disabled="true">IR BANKで決算まとめを開く</a></div>
+    <p class="where">開いたページを下へ進むと「会社業績」「財務状況」「キャッシュ・フローの推移」「配当推移」の表が並んでいます。</p>
+    <label for="sector">業種</label>
+    <select id="sector"></select>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">1</span>利回り（上限を決める）</h2>
+    <p class="where">株価：証券会社の画面　／　一株配当の予想：<b>配当推移</b>の表の「予」の行</p>
+    <div class="row">
+      <div><label for="price">今の株価</label><div class="unit"><input id="price" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div>
+      <div><label for="dps">一株配当（予想）</label><div class="unit"><input id="dps" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div>
+    </div>
+    <div class="judge" id="j1"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>配当性向</h2>
+    <p class="where"><b>配当推移</b>の表の「配当性向」。実績の直近3年を入れます（予想の行は入れない）</p>
+    <div class="row">
+      <div><label for="po1">直近の年</label><div class="unit"><input id="po1" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
+      <div><label for="po2">1年前</label><div class="unit"><input id="po2" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
+      <div><label for="po3">2年前</label><div class="unit"><input id="po3" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
+    </div>
+    <div class="choices"><label><input type="checkbox" id="poLoss">赤字の年があって配当性向が出ていない（「-」など）</label></div>
+    <div class="judge" id="j2"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>減配の過去と配当方針</h2>
+    <p class="where"><b>配当推移</b>の「一株配当」で、前の年より下がった年を数えます（株式分割の調整済みの数字）</p>
+    <label>表に出ている年のうち、一株配当が前の年より減った回数</label>
+    <div class="choices" data-name="cut">
+      <label><input type="radio" name="cut" value="0">0回</label>
+      <label><input type="radio" name="cut" value="1">1回</label>
+      <label><input type="radio" name="cut" value="2">2回以上</label>
+    </div>
+    <label>会社の配当方針（決算説明資料や中期経営計画の「株主還元方針」）</label>
+    <div class="choices" data-name="policy">
+      <label><input type="radio" name="policy" value="prog">累進配当（原則として減配しない）</label>
+      <label><input type="radio" name="policy" value="doe">DOE（株主資本を基準に配当を決める）</label>
+      <label><input type="radio" name="policy" value="other">配当性向の目標だけ・とくに書いていない</label>
+      <label><input type="radio" name="policy" value="unknown">まだ調べていない</label>
+    </div>
+    <div class="judge" id="j3"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>利益（EPS）の推移</h2>
+    <p class="where"><b>会社業績</b>の表の「EPS」。表の下のグラフで形を見ると早いです</p>
+    <div class="choices">
+      <label><input type="radio" name="eps" value="up">右肩上がり</label>
+      <label><input type="radio" name="eps" value="flat">ほぼ横ばい</label>
+      <label><input type="radio" name="eps" value="wave">上がったり下がったりが大きい</label>
+      <label><input type="radio" name="eps" value="down">下がっている・マイナスの年がある</label>
+    </div>
+    <div class="judge" id="j4"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>営業キャッシュフロー</h2>
+    <p class="where"><b>キャッシュ・フローの推移</b>の表の「営業CF」。マイナスの年を数えます</p>
+    <div class="choices">
+      <label><input type="radio" name="cf" value="0">毎年プラス</label>
+      <label><input type="radio" name="cf" value="1">マイナスの年が1回</label>
+      <label><input type="radio" name="cf" value="2">マイナスの年が2回以上</label>
+    </div>
+    <div class="judge" id="j5"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>自己資本比率</h2>
+    <p class="where"><b>財務状況</b>の表の「株主資本比率」（IR BANKではこの名前）。直近の年を入れます</p>
+    <div class="row"><div><label for="eq">直近の年</label><div class="unit"><input id="eq" type="number" inputmode="decimal" step="any"><span>%</span></div></div></div>
+    <div class="judge" id="j6"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">+1</span>今期の予想（減配・減益）</h2>
+    <p class="where"><b>配当推移</b>の一株配当で、「予」の1つ上の行（前の期の実績）を入れます。予想は1で入れた数字を使います</p>
+    <div class="row"><div><label for="dpsPrev">前の期の一株配当（実績）</label><div class="unit"><input id="dpsPrev" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div></div>
+    <label><b>会社業績</b>の表のEPS、「予」の行は前の期とくらべて</label>
+    <div class="choices">
+      <label><input type="radio" name="epsF" value="up">増える</label>
+      <label><input type="radio" name="epsF" value="flat">ほぼ同じ</label>
+      <label><input type="radio" name="epsF" value="down">減る</label>
+      <label><input type="radio" name="epsF" value="none">「予」の行がない（予想が出ていない）</label>
+    </div>
+    <div class="judge" id="j8"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">+2</span>配当を現金でまかなえているか</h2>
+    <p class="where"><b>キャッシュ・フローの推移</b>の「フリーCF」と、<b>配当推移</b>の「配当金の支払額」を、直近3年でくらべます（単位をそろえてね）</p>
+    <label>フリーCFが配当金の支払額より多かった年は</label>
+    <div class="choices">
+      <label><input type="radio" name="fcf" value="3">3年とも多い</label>
+      <label><input type="radio" name="fcf" value="1">1〜2年</label>
+      <label><input type="radio" name="fcf" value="0">1年もない</label>
+    </div>
+    <div class="judge" id="j9"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>業種の偏り・買う時期</h2>
+    <p class="where">候補リストに保存すると、業種ごとの割合が出ます</p>
+    <div class="judge" id="j7"></div>
+  </section>
+
+  <section class="card summary" id="summary">
+    <h2>判定のまとめ</h2>
+    <div class="score">
+      <div class="ok"><b id="cOk">0</b>○</div>
+      <div class="mid"><b id="cMid">0</b>△</div>
+      <div class="ng"><b id="cNg">0</b>×</div>
+    </div>
+    <p id="sumText" style="margin:0"></p>
+    <div class="tip">○は「私の目安どおり」、△は「理由を確かめる」、×は「理由を説明できるまで保留」という意味です。買う・買わないを決めるものではありません。</div>
+    <div class="actions">
+      <button class="btn" id="save" type="button">候補リストに保存</button>
+      <button class="btn ghost" id="reset" type="button">入力を消す</button>
+    </div>
+    <p class="calc" id="saveMsg" aria-live="polite"></p>
+  </section>
+</main>
+
+<main id="tab-list" class="hidden">
+  <section class="card">
+    <h2>候補リスト</h2>
+    <p class="where">このスマホ（パソコン）の中だけに保存されます。ほかの人には見えません。</p>
+    <div id="listBody"></div>
+  </section>
+  <section class="card">
+    <h2>業種の偏り</h2>
+    <p class="where">リストの会社の業種ごとの社数です。1つの業種が3割を超えたら、景気が悪くなったときにまとめて減配されないか考えてみて。</p>
+    <div id="sectorBody"></div>
+  </section>
+</main>
+
+<footer>
+  このツールは、決算の数字を目安と比べるための道具です。特定の銘柄の売買をすすめるものではありません。判定の基準は「配当ママの目安」で、業種や会社の事情によって合わない場合があります。数字はご自身でIR BANKや会社の決算短信から写してください。投資の判断はご自身の責任でお願いします。
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SECTORS=["水産・農林業","鉱業","建設業","食料品","繊維製品","パルプ・紙","化学","医薬品","石油・石炭製品","ゴム製品","ガラス・土石製品","鉄鋼","非鉄金属","金属製品","機械","電気機器","輸送用機器","精密機器","その他製品","電気・ガス業","陸運業","海運業","空運業","倉庫・運輸関連業","情報・通信業","卸売業","小売業","銀行業","証券、商品先物取引業","保険業","その他金融業","不動産業","サービス業"];
+  var FIN={"銀行業":1,"証券、商品先物取引業":1,"保険業":1,"その他金融業":1};
+  var KEY="haitouCheck.list.v1";
+  var $=function(id){return document.getElementById(id)};
+
+  var sel=$("sector");
+  var o=document.createElement("option");o.value="";o.textContent="選んでください";sel.appendChild(o);
+  SECTORS.forEach(function(s){var op=document.createElement("option");op.value=s;op.textContent=s;sel.appendChild(op)});
+
+  function num(id){var v=$(id).value.trim();if(v==="")return null;var n=Number(v);return isFinite(n)?n:null}
+  function radio(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:null}
+  function fmt(n,d){return n.toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d})}
+
+  function setJ(id,grade,text,calc){
+    var el=$(id);el.className="judge"+(grade?" "+grade:"");
+    var mark={ok:"○",mid:"△",ng:"×"}[grade]||"―";
+    el.innerHTML="";
+    var m=document.createElement("span");m.className="mark";m.textContent=mark;
+    var box=document.createElement("div");var p=document.createElement("p");p.textContent=text;box.appendChild(p);
+    if(calc){var c=document.createElement("div");c.className="calc";c.textContent=calc;box.appendChild(c)}
+    el.appendChild(m);el.appendChild(box);
+  }
+
+  function judge(){
+    var res={};
+    // 1 利回り
+    var price=num("price"),dps=num("dps");
+    if(price&&price>0&&dps!==null&&dps>=0){
+      var y=dps/price*100,calc="利回り "+fmt(y,2)+"%（"+fmt(dps,1)+"円 ÷ "+fmt(price,0)+"円）";
+      if(y>6){res[1]="ng";setJ("j1","ng","6%を超えています。業績悪化で株価が下がった・今年だけの記念配当・減配予想、のどれかでないか先に調べて。理由を説明できるまで保留。",calc)}
+      else if(y>5){res[1]="mid";setJ("j1","mid","5%を少し超えています。なぜ高いのか、理由を確かめてから。",calc)}
+      else if(y>=3.5){res[1]="ok";setJ("j1","ok","目安の3.5〜5%に入っています。",calc)}
+      else {res[1]="mid";setJ("j1","mid","3.5%より低めです。安全そうでも、受け取れる配当は少なめ。",calc)}
+    } else setJ("j1","","株価と一株配当の予想を入れてね。");
+
+    // 2 配当性向
+    var ps=["po1","po2","po3"].map(num).filter(function(v){return v!==null});
+    var loss=$("poLoss").checked;
+    if(loss||ps.length){
+      var mx=ps.length?Math.max.apply(null,ps):null,latest=num("po1");
+      var calc2=ps.length?"入れた年の最大 "+fmt(mx,1)+"%":"";
+      if(loss||ps.some(function(v){return v<0})||mx>=80){res[2]="ng";setJ("j2","ng","80%以上か赤字の年があります。利益のほとんど、またはそれ以上を配っている状態。1年だけの特別な損失かどうか、決算短信で理由を確かめて。",calc2)}
+      else if(mx>=60){res[2]="mid";setJ("j2","mid","60〜70%台の年があります。利益が落ちたときの余力は少なめ。",calc2)}
+      else if(latest!==null&&latest<30){res[2]="mid";setJ("j2","mid","30%未満。配当の余力はあるけれど、配当を増やす気があるか方針も見てね。",calc2)}
+      else {res[2]="ok";setJ("j2","ok","目安の30〜50%台に入っています。",calc2)}
+      if(ps.length<3&&!loss){$("j2").querySelector("p").textContent+="（3年分入れると確かです）"}
+    } else setJ("j2","","配当性向を入れてね。");
+
+    // 3 減配
+    var cut=radio("cut"),pol=radio("policy");
+    var polText={prog:"方針は累進配当。",doe:"方針はDOE。",other:"",unknown:"配当方針もあとで確かめてね。"}[pol]||"";
+    if(cut==="0"){res[3]="ok";setJ("j3","ok","表の期間に減配なし。"+polText)}
+    else if(cut==="1"){res[3]="mid";setJ("j3","mid","減配が1回。何の年だったか（リーマン・ショック、コロナなど）と、その後もとに戻したかを見てね。"+polText)}
+    else if(cut==="2"){res[3]="ng";setJ("j3","ng","減配が2回以上。景気が悪くなるとまた削る可能性。"+polText)}
+    else setJ("j3","","減った回数を選んでね。");
+
+    // 4 EPS
+    var eps=radio("eps");
+    if(eps==="up"||eps==="flat"){res[4]="ok";setJ("j4","ok",eps==="up"?"利益が伸びています。配当を増やす元手がある状態。":"利益は横ばい。大きく崩れていません。")}
+    else if(eps==="wave"){res[4]="mid";setJ("j4","mid","上下が大きい会社。景気や資源の値段に左右されやすいかも。悪い年の配当を確かめて。")}
+    else if(eps==="down"){res[4]="ng";setJ("j4","ng","利益が減っている・赤字の年がある。配当を続ける元手が細っているかも。")}
+    else setJ("j4","","EPSの形を選んでね。");
+
+    // 5 営業CF
+    var cf=radio("cf");
+    if(cf==="0"){res[5]="ok";setJ("j5","ok","本業で毎年お金を稼げています。")}
+    else if(cf==="1"){res[5]="mid";setJ("j5","mid","1回マイナス。その年に何があったか確かめて。")}
+    else if(cf==="2"){res[5]="ng";setJ("j5","ng","マイナスが2回以上。本業で現金を稼げない年が多いと、配当を借金でまかなうことも。")}
+    else setJ("j5","","営業CFを選んでね。");
+
+    // 6 自己資本比率
+    var eq=num("eq"),sec=sel.value;
+    if(FIN[sec]){res[6]="na";setJ("j6","",sec+"は、お客さんのお金を預かる仕組み上、比率が低いのが普通。この項目は判定しません。")}
+    else if(eq!==null){
+      if(eq>=40){res[6]="ok";setJ("j6","ok","目安の40%以上。不景気にも耐えやすい。")}
+      else if(eq>=20){res[6]="mid";setJ("j6","mid","20〜40%。借入が多めの業種（電力・不動産など）もあるので、同じ業種の会社と比べて。")}
+      else {res[6]="ng";setJ("j6","ng","20%未満。借入が多く、不景気のときに配当が後回しになりやすい。")}
+    } else setJ("j6","","株主資本比率を入れてね（業種が銀行・保険などなら不要）。");
+
+    // +1 今期の予想
+    var prev=num("dpsPrev"),epsF=radio("epsF");
+    if(prev!==null||epsF){
+      var calc8=(prev!==null&&dps!==null)?"一株配当 前の期 "+fmt(prev,1)+"円 → 予想 "+fmt(dps,1)+"円":"";
+      if(prev!==null&&dps!==null&&dps<prev){res[8]="ng";setJ("j8","ng","会社がもう減配を予想しています。利回りが高く見えても、理由がここにあるかも。",calc8)}
+      else if(epsF==="down"){res[8]="mid";setJ("j8","mid","今期は減益の予想。配当予想は保てていても、配当性向が上がりすぎないか見てね。",calc8)}
+      else if(epsF==="none"){res[8]="mid";setJ("j8","mid","予想が出ていない会社。最新の決算短信で「業績予想」と「配当予想」を確かめて。",calc8)}
+      else if(prev!==null&&dps!==null&&epsF){res[8]="ok";setJ("j8","ok","減配・減益の予想は出ていません。",calc8)}
+      else setJ("j8","","前の期の一株配当と、EPSの予想の両方を入れてね（1の一株配当予想も必要）。",calc8);
+    } else setJ("j8","","前の期の一株配当と、EPSの予想を入れてね。");
+
+    // +2 フリーCFと配当
+    var fcf=radio("fcf");
+    if(fcf==="3"){res[9]="ok";setJ("j9","ok","本業で稼いで投資した残りのお金で、配当をまかなえています。")}
+    else if(fcf==="1"){res[9]="mid";setJ("j9","mid","足りない年があります。大きな設備投資や買収の年だったかを確かめて。")}
+    else if(fcf==="0"){res[9]="ng";setJ("j9","ng","3年とも配当がフリーCFを上回っています。手元の現金や借入で配当を払っている状態かも。")}
+    else setJ("j9","","フリーCFと配当金の支払額をくらべて選んでね。");
+
+    // 7 業種・時期
+    setJ("j7","",(sec?sec+"。":"")+"候補リストで、同じ業種ばかりになっていないか見てね。それと、権利確定日の直前に飛びつかないで。権利落ち日には株価が配当の分くらい下がりやすいの。");
+
+    var c={ok:0,mid:0,ng:0};Object.keys(res).forEach(function(k){if(c[res[k]]!==undefined)c[res[k]]++});
+    $("cOk").textContent=c.ok;$("cMid").textContent=c.mid;$("cNg").textContent=c.ng;
+    var done=Object.keys(res).length;
+    var t;
+    if(done<8)t="あと"+(8-done)+"項目、入れると判定がそろいます。";
+    else if(c.ng>0)t="×が"+c.ng+"つ。×の項目の理由を説明できるまで、この会社は保留にしておこう。";
+    else if(c.mid>0)t="×はなし。△の"+c.mid+"項目は、理由を確かめてから考えよう。";
+    else t="判定した項目はすべて目安どおり。それでも未来の配当の約束ではないから、最新の決算短信も読んでね。";
+    $("sumText").textContent=t;
+    return res;
+  }
+
+  // IR BANK link
+  function updLink(){
+    var code=$("code").value.trim().toUpperCase();
+    var a=$("irlink");
+    if(/^[0-9][0-9A-Z]{3}$/.test(code)){a.href="https://irbank.net/"+code+"/results";a.setAttribute("aria-disabled","false")}
+    else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}
+  }
+  $("code").addEventListener("input",updLink);
+  document.getElementById("tab-check").addEventListener("input",judge);
+  document.getElementById("tab-check").addEventListener("change",judge);
+
+  // storage
+  function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):[]}catch(e){return null}}
+  function store(l){try{localStorage.setItem(KEY,JSON.stringify(l));return true}catch(e){return false}}
+
+  $("save").addEventListener("click",function(){
+    var res=judge();
+    var code=$("code").value.trim().toUpperCase(),name=$("name").value.trim();
+    if(!code&&!name){$("saveMsg").textContent="銘柄コードか会社名を入れてから保存してね。";return}
+    var l=load();if(l===null){$("saveMsg").textContent="このブラウザでは保存できませんでした（プライベートモードなど）。";return}
+    var item={code:code,name:name,sector:sel.value,res:res,date:new Date().toISOString().slice(0,10)};
+    var i=l.findIndex(function(x){return x.code&&x.code===code});
+    if(i>=0)l[i]=item;else l.push(item);
+    $("saveMsg").textContent=store(l)?"保存しました。「候補リスト」で見られます。":"保存できませんでした。";
+  });
+  $("reset").addEventListener("click",function(){
+    document.querySelectorAll("#tab-check input").forEach(function(i){if(i.type==="radio"||i.type==="checkbox")i.checked=false;else i.value=""});
+    sel.value="";updLink();judge();$("saveMsg").textContent="";window.scrollTo(0,0);
+  });
+
+  function renderList(){
+    var l=load(),body=$("listBody"),sb=$("sectorBody");body.innerHTML="";sb.innerHTML="";
+    if(l===null){body.textContent="このブラウザでは保存を使えません。";return}
+    if(!l.length){body.textContent="まだありません。「1社をチェック」で判定して保存してね。";sb.textContent="―";return}
+    var t=document.createElement("table");
+    t.innerHTML="<thead><tr><th>会社</th><th>業種</th><th>判定（1〜6・+1・+2）</th><th></th></tr></thead>";
+    var tb=document.createElement("tbody");
+    l.forEach(function(x,idx){
+      var tr=document.createElement("tr");
+      var marks=[1,2,3,4,5,6,8,9].map(function(k){return {ok:"○",mid:"△",ng:"×",na:"－"}[x.res[k]]||"・"}).join("");
+      [ (x.name||"")+(x.code?"（"+x.code+"）":""), x.sector||"未選択", marks ].forEach(function(v,i){var td=document.createElement("td");td.textContent=v;if(i===2)td.className="marks";tr.appendChild(td)});
+      var td=document.createElement("td");var b=document.createElement("button");b.className="btn ghost small";b.type="button";b.textContent="消す";
+      b.addEventListener("click",function(){var cur=load()||[];cur.splice(idx,1);store(cur);renderList()});
+      td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+    });
+    t.appendChild(tb);body.appendChild(t);
+    var cnt={};l.forEach(function(x){var s=x.sector||"未選択";cnt[s]=(cnt[s]||0)+1});
+    var keys=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
+    var t2=document.createElement("table");var tb2=document.createElement("tbody");
+    keys.forEach(function(k){
+      var r=cnt[k]/l.length*100;var tr=document.createElement("tr");
+      var a=document.createElement("td");a.textContent=k;
+      var b=document.createElement("td");b.style.width="45%";var bar=document.createElement("div");bar.className="bar";bar.style.width=r+"%";b.appendChild(bar);
+      var c=document.createElement("td");c.textContent=cnt[k]+"社（"+fmt(r,0)+"%）";if(r>30&&l.length>=3)c.className="warn";
+      tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tb2.appendChild(tr);
+    });
+    t2.appendChild(tb2);sb.appendChild(t2);
+  }
+
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+      var list=b.dataset.tab==="list";
+      $("tab-check").classList.toggle("hidden",list);$("tab-list").classList.toggle("hidden",!list);
+      if(list)renderList();
+    });
+  });
+
+  judge();
+})();
+</script>
+</body>
+</html>
