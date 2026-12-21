@@ -78,13 +78,25 @@ th{color:var(--sub);font-weight:600}
 .warn{color:var(--ng);font-weight:600}
 footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
 .hidden{display:none}
+.tag{font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 8px;line-height:1.7}
+.map{border:1px solid var(--line);border-radius:10px;padding:8px;margin:4px 0 10px;background:var(--bg);font-size:12px;line-height:1.4}
+.map .crumb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;color:var(--sub)}
+.map .crumb span{padding:1px 6px;border-radius:6px}
+.map .crumb span.on{background:var(--accent);color:#fff;font-weight:700}
+.map table{font-size:12px;table-layout:fixed}
+.map th,.map td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--line);color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map th:first-child,.map td:first-child{text-align:left;width:22%}
+.map .hi{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)}
+.map .hi2{outline:1px dashed var(--accent);outline-offset:-2px}
+.map tr.row-on td{font-weight:700;color:var(--ink)}
+.map .cap{margin-top:4px;color:var(--sub);font-size:11px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1>高配当株30秒チェック表</h1>
-  <p>IR BANKの「決算まとめ」を見ながら数字と答えを入れると、7つのポイントと「もう一歩」の2つを○△×で判定します。</p>
+  <p>IR BANKの「決算まとめ」を上から順に見ながら数字と答えを入れると、7つのポイントと「もう一歩」の2つを○△×で判定します。</p>
 </header>
 
 <div class="tabs" role="tablist">
@@ -97,58 +109,29 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
     <h2><span class="num">0</span>調べる会社</h2>
     <div class="row">
       <div><label for="code">銘柄コード</label><input id="code" type="text" inputmode="text" autocomplete="off" placeholder="例：1234" maxlength="5"></div>
-      <div><label for="name">会社名（メモ）</label><input id="name" type="text" autocomplete="off" placeholder="あとで見分ける用"></div>
+      <div><label for="name">会社名</label><input id="name" type="text" autocomplete="off" placeholder="コードが分からなければ名前で"></div>
     </div>
     <div class="actions"><a id="irlink" class="btn" target="_blank" rel="noopener noreferrer" aria-disabled="true">IR BANKで決算まとめを開く</a></div>
-    <p class="where">開いたページを下へ進むと「会社業績」「財務状況」「キャッシュ・フローの推移」「配当推移」の表が並んでいます。</p>
+    <p class="where" id="irhint">銘柄コードを入れると「決算まとめ」が直接開きます。会社名だけのときはIR BANKの検索が開くので、会社を選んでから「決算まとめ」を押してね。</p>
     <label for="sector">業種</label>
     <select id="sector"></select>
+    <div class="tip">ここから下は、IR BANKの「決算まとめ」のページを<b>上から順に</b>見ていく並びになっています。図はIR BANKの画面を簡単にしたもので、実際の数字ではありません。</div>
   </section>
 
   <section class="card">
-    <h2><span class="num">1</span>利回り（上限を決める）</h2>
-    <p class="where">株価：証券会社の画面　／　一株配当の予想：<b>配当推移</b>の表の「予」の行</p>
-    <div class="row">
-      <div><label for="price">今の株価</label><div class="unit"><input id="price" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div>
-      <div><label for="dps">一株配当（予想）</label><div class="unit"><input id="dps" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div>
-    </div>
+    <h2><span class="num">1</span>利回り<span class="tag">ポイント1</span></h2>
+    <p class="where">ページの一番上、会社名の下にある<b>「配当 予」</b>（予想の配当利回り）</p>
+    <div class="map" data-top="1" data-cols="時価,PER 予,PBR,配当 予,ROE 予" data-hi="配当 予"></div>
+    <div class="row"><div><label for="yield">配当 予（利回り）</label><div class="unit"><input id="yield" type="number" inputmode="decimal" min="0" step="any"><span>%</span></div></div></div>
+    <p class="calc">「-」になっているときは、会社が配当の予想を出していません。5の「予」の行も確かめてね。</p>
     <div class="judge" id="j1"></div>
   </section>
 
   <section class="card">
-    <h2><span class="num">2</span>配当性向</h2>
-    <p class="where"><b>配当推移</b>の表の「配当性向」。実績の直近3年を入れます（予想の行は入れない）</p>
-    <div class="row">
-      <div><label for="po1">直近の年</label><div class="unit"><input id="po1" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
-      <div><label for="po2">1年前</label><div class="unit"><input id="po2" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
-      <div><label for="po3">2年前</label><div class="unit"><input id="po3" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
-    </div>
-    <div class="choices"><label><input type="checkbox" id="poLoss">赤字の年があって配当性向が出ていない（「-」など）</label></div>
-    <div class="judge" id="j2"></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">3</span>減配の過去と配当方針</h2>
-    <p class="where"><b>配当推移</b>の「一株配当」で、前の年より下がった年を数えます（株式分割の調整済みの数字）</p>
-    <label>表に出ている年のうち、一株配当が前の年より減った回数</label>
-    <div class="choices" data-name="cut">
-      <label><input type="radio" name="cut" value="0">0回</label>
-      <label><input type="radio" name="cut" value="1">1回</label>
-      <label><input type="radio" name="cut" value="2">2回以上</label>
-    </div>
-    <label>会社の配当方針（決算説明資料や中期経営計画の「株主還元方針」）</label>
-    <div class="choices" data-name="policy">
-      <label><input type="radio" name="policy" value="prog">累進配当（原則として減配しない）</label>
-      <label><input type="radio" name="policy" value="doe">DOE（株主資本を基準に配当を決める）</label>
-      <label><input type="radio" name="policy" value="other">配当性向の目標だけ・とくに書いていない</label>
-      <label><input type="radio" name="policy" value="unknown">まだ調べていない</label>
-    </div>
-    <div class="judge" id="j3"></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">4</span>利益（EPS）の推移</h2>
-    <p class="where"><b>会社業績</b>の表の「EPS」。表の下のグラフで形を見ると早いです</p>
+    <h2><span class="num">2</span>利益（EPS）の推移<span class="tag">ポイント4</span><span class="tag">もう一歩①</span></h2>
+    <p class="where"><b>会社業績</b>の表 › <b>EPS</b>の列。表の下のグラフで形を見ると早いです</p>
+    <div class="map" data-t="会社業績" data-cols="年度,収益,当期利益,EPS,ROE" data-hi="EPS" data-yo="1"></div>
+    <label>10年くらいのEPSの形は</label>
     <div class="choices">
       <label><input type="radio" name="eps" value="up">右肩上がり</label>
       <label><input type="radio" name="eps" value="flat">ほぼ横ばい</label>
@@ -156,43 +139,73 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
       <label><input type="radio" name="eps" value="down">下がっている・マイナスの年がある</label>
     </div>
     <div class="judge" id="j4"></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">5</span>営業キャッシュフロー</h2>
-    <p class="where"><b>キャッシュ・フローの推移</b>の表の「営業CF」。マイナスの年を数えます</p>
-    <div class="choices">
-      <label><input type="radio" name="cf" value="0">毎年プラス</label>
-      <label><input type="radio" name="cf" value="1">マイナスの年が1回</label>
-      <label><input type="radio" name="cf" value="2">マイナスの年が2回以上</label>
-    </div>
-    <div class="judge" id="j5"></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">6</span>自己資本比率</h2>
-    <p class="where"><b>財務状況</b>の表の「株主資本比率」（IR BANKではこの名前）。直近の年を入れます</p>
-    <div class="row"><div><label for="eq">直近の年</label><div class="unit"><input id="eq" type="number" inputmode="decimal" step="any"><span>%</span></div></div></div>
-    <div class="judge" id="j6"></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">+1</span>今期の予想（減配・減益）</h2>
-    <p class="where"><b>配当推移</b>の一株配当で、「予」の1つ上の行（前の期の実績）を入れます。予想は1で入れた数字を使います</p>
-    <div class="row"><div><label for="dpsPrev">前の期の一株配当（実績）</label><div class="unit"><input id="dpsPrev" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div></div>
-    <label><b>会社業績</b>の表のEPS、「予」の行は前の期とくらべて</label>
+    <label>いちばん下の「予」の行のEPSは、1つ上の行（前の期）とくらべて</label>
     <div class="choices">
       <label><input type="radio" name="epsF" value="up">増える</label>
       <label><input type="radio" name="epsF" value="flat">ほぼ同じ</label>
       <label><input type="radio" name="epsF" value="down">減る</label>
       <label><input type="radio" name="epsF" value="none">「予」の行がない（予想が出ていない）</label>
     </div>
+    <p class="calc">この答えは、5の「今期の予想」の判定に使います。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>自己資本比率<span class="tag">ポイント6</span></h2>
+    <p class="where"><b>財務状況</b>の表 › <b>株主資本比率</b>の列（IR BANKではこの名前）。いちばん下の直近の年を入れます</p>
+    <div class="map" data-t="財務状況" data-cols="年度,総資産,株主資本,株主資本比率,有利子負債" data-hi="株主資本比率" data-last="1"></div>
+    <div class="row"><div><label for="eq">直近の年</label><div class="unit"><input id="eq" type="number" inputmode="decimal" step="any"><span>%</span></div></div></div>
+    <div class="judge" id="j6"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>営業キャッシュフロー<span class="tag">ポイント5</span></h2>
+    <p class="where"><b>キャッシュ・フローの推移</b>の表 › <b>営業CF</b>の列。マイナスの年を数えます</p>
+    <div class="map" data-t="キャッシュ・フローの推移" data-cols="年度,営業CF,投資CF,財務CF,フリーCF" data-hi="営業CF" data-hi2="フリーCF"></div>
+    <div class="choices">
+      <label><input type="radio" name="cf" value="0">毎年プラス</label>
+      <label><input type="radio" name="cf" value="1">マイナスの年が1回</label>
+      <label><input type="radio" name="cf" value="2">マイナスの年が2回以上</label>
+    </div>
+    <div class="judge" id="j5"></div>
+    <p class="calc">同じ表の<b>フリーCF</b>（点線の列）の直近3年も、ここで見ておいてね。7で配当とくらべます。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>一株配当（減配の過去・今期の予想）<span class="tag">ポイント3</span><span class="tag">もう一歩①</span></h2>
+    <p class="where"><b>配当推移</b>の表 › <b>一株配当</b>の列（株式分割の調整済みの数字）</p>
+    <div class="map" data-t="配当推移" data-cols="年度,一株配当,配当性向,配当金の支払額" data-hi="一株配当" data-yo="1"></div>
+    <label>表に出ている年のうち、一株配当が前の年より減った回数</label>
+    <div class="choices">
+      <label><input type="radio" name="cut" value="0">0回</label>
+      <label><input type="radio" name="cut" value="1">1回</label>
+      <label><input type="radio" name="cut" value="2">2回以上</label>
+    </div>
+    <div class="judge" id="j3"></div>
+    <label>いちばん下の2行</label>
+    <div class="row">
+      <div><label for="dpsPrev">前の期（実績）</label><div class="unit"><input id="dpsPrev" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div>
+      <div><label for="dps">「予」の行（予想）</label><div class="unit"><input id="dps" type="number" inputmode="decimal" min="0" step="any"><span>円</span></div></div>
+    </div>
     <div class="judge" id="j8"></div>
   </section>
 
   <section class="card">
-    <h2><span class="num">+2</span>配当を現金でまかなえているか</h2>
-    <p class="where"><b>キャッシュ・フローの推移</b>の「フリーCF」と、<b>配当推移</b>の「配当金の支払額」を、直近3年でくらべます（単位をそろえてね）</p>
+    <h2><span class="num">6</span>配当性向<span class="tag">ポイント2</span></h2>
+    <p class="where"><b>配当推移</b>の表 › <b>配当性向</b>の列。実績の直近3年を入れます（「予」の行は入れない）</p>
+    <div class="map" data-t="配当推移" data-cols="年度,一株配当,配当性向,配当金の支払額" data-hi="配当性向" data-yo="1" data-three="1"></div>
+    <div class="row">
+      <div><label for="po1">直近の年</label><div class="unit"><input id="po1" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
+      <div><label for="po2">1年前</label><div class="unit"><input id="po2" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
+      <div><label for="po3">2年前</label><div class="unit"><input id="po3" type="number" inputmode="decimal" step="any"><span>%</span></div></div>
+    </div>
+    <div class="choices"><label><input type="checkbox" id="poLoss">赤字の年があって配当性向が出ていない（「赤字」「-」など）</label></div>
+    <div class="judge" id="j2"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>配当を現金でまかなえているか<span class="tag">もう一歩②</span></h2>
+    <p class="where"><b>配当推移</b>の表 › <b>配当金の支払額</b>を、4で見た<b>フリーCF</b>と直近3年でくらべます（「億」「兆」など単位をそろえてね）</p>
+    <div class="map" data-t="配当推移" data-cols="年度,一株配当,配当性向,配当金の支払額" data-hi="配当金の支払額" data-three="1"></div>
     <label>フリーCFが配当金の支払額より多かった年は</label>
     <div class="choices">
       <label><input type="radio" name="fcf" value="3">3年とも多い</label>
@@ -203,7 +216,20 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
   </section>
 
   <section class="card">
-    <h2><span class="num">7</span>業種の偏り・買う時期</h2>
+    <h2><span class="num">8</span>配当方針<span class="tag">ポイント3の続き</span></h2>
+    <p class="where">IR BANKには載っていないので、会社のサイトの「株主還元」「配当方針」や、決算説明資料・中期経営計画で確かめます</p>
+    <div class="actions"><a id="policyLink" class="btn ghost small" target="_blank" rel="noopener noreferrer" aria-disabled="true">「配当方針」で検索する</a></div>
+    <div class="choices">
+      <label><input type="radio" name="policy" value="prog">累進配当（原則として減配しない）</label>
+      <label><input type="radio" name="policy" value="doe">DOE（株主資本を基準に配当を決める）</label>
+      <label><input type="radio" name="policy" value="other">配当性向の目標だけ・とくに書いていない</label>
+      <label><input type="radio" name="policy" value="unknown">まだ調べていない</label>
+    </div>
+    <div class="judge" id="j10"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">9</span>業種の偏り・買う時期<span class="tag">ポイント7</span></h2>
     <p class="where">候補リストに保存すると、業種ごとの割合が出ます</p>
     <div class="judge" id="j7"></div>
   </section>
@@ -216,7 +242,7 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
       <div class="ng"><b id="cNg">0</b>×</div>
     </div>
     <p id="sumText" style="margin:0"></p>
-    <div class="tip">○は「私の目安どおり」、△は「理由を確かめる」、×は「理由を説明できるまで保留」という意味です。買う・買わないを決めるものではありません。</div>
+    <div class="tip">○は「私の目安どおり」、△は「理由を確かめる」、×は「理由を説明できるまで保留」という意味です。買う・買わないを決めるものではありません。配当方針（8）と業種（9）は○△×の数に入りません。</div>
     <div class="actions">
       <button class="btn" id="save" type="button">候補リストに保存</button>
       <button class="btn ghost" id="reset" type="button">入力を消す</button>
@@ -271,15 +297,15 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
 
   function judge(){
     var res={};
-    // 1 利回り
-    var price=num("price"),dps=num("dps");
-    if(price&&price>0&&dps!==null&&dps>=0){
-      var y=dps/price*100,calc="利回り "+fmt(y,2)+"%（"+fmt(dps,1)+"円 ÷ "+fmt(price,0)+"円）";
+    // 1 利回り（IR BANKの「配当 予」）
+    var y=num("yield"),dps=num("dps");
+    if(y!==null&&y>=0){
+      var calc="利回り "+fmt(y,2)+"%";
       if(y>6){res[1]="ng";setJ("j1","ng","6%を超えています。業績悪化で株価が下がった・今年だけの記念配当・減配予想、のどれかでないか先に調べて。理由を説明できるまで保留。",calc)}
       else if(y>5){res[1]="mid";setJ("j1","mid","5%を少し超えています。なぜ高いのか、理由を確かめてから。",calc)}
       else if(y>=3.5){res[1]="ok";setJ("j1","ok","目安の3.5〜5%に入っています。",calc)}
       else {res[1]="mid";setJ("j1","mid","3.5%より低めです。安全そうでも、受け取れる配当は少なめ。",calc)}
-    } else setJ("j1","","株価と一株配当の予想を入れてね。");
+    } else setJ("j1","","ページの一番上の「配当 予」の数字を入れてね。");
 
     // 2 配当性向
     var ps=["po1","po2","po3"].map(num).filter(function(v){return v!==null});
@@ -295,12 +321,16 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
     } else setJ("j2","","配当性向を入れてね。");
 
     // 3 減配
-    var cut=radio("cut"),pol=radio("policy");
-    var polText={prog:"方針は累進配当。",doe:"方針はDOE。",other:"",unknown:"配当方針もあとで確かめてね。"}[pol]||"";
-    if(cut==="0"){res[3]="ok";setJ("j3","ok","表の期間に減配なし。"+polText)}
-    else if(cut==="1"){res[3]="mid";setJ("j3","mid","減配が1回。何の年だったか（リーマン・ショック、コロナなど）と、その後もとに戻したかを見てね。"+polText)}
-    else if(cut==="2"){res[3]="ng";setJ("j3","ng","減配が2回以上。景気が悪くなるとまた削る可能性。"+polText)}
+    var cut=radio("cut");
+    if(cut==="0"){res[3]="ok";setJ("j3","ok","表の期間に減配なし。")}
+    else if(cut==="1"){res[3]="mid";setJ("j3","mid","減配が1回。何の年だったか（リーマン・ショック、コロナなど）と、その後もとに戻したかを見てね。")}
+    else if(cut==="2"){res[3]="ng";setJ("j3","ng","減配が2回以上。景気が悪くなるとまた削る可能性。")}
     else setJ("j3","","減った回数を選んでね。");
+
+    // 8 配当方針（判定の数には入れない）
+    var pol=radio("policy");
+    var polT={prog:"累進配当。悪い年も配当を維持か増やす方針。ただし条件は会社ごとにちがうので、資料の言葉をそのまま確かめてね。",doe:"DOE。利益がぶれても配当がぶれにくい方針。何%を目安にしているかも見てね。",other:"配当性向の目標だけの会社は、利益が減ると配当も減りやすいの。2と5の結果とあわせて見てね。",unknown:"あとで確かめよう。3で減配があった会社ほど、今の方針を見ておくと安心。"}[pol];
+    setJ("j10","",polT||"会社の配当方針を選んでね（○△×の数には入りません）。");
 
     // 4 EPS
     var eps=radio("eps");
@@ -333,8 +363,8 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
       else if(epsF==="down"){res[8]="mid";setJ("j8","mid","今期は減益の予想。配当予想は保てていても、配当性向が上がりすぎないか見てね。",calc8)}
       else if(epsF==="none"){res[8]="mid";setJ("j8","mid","予想が出ていない会社。最新の決算短信で「業績予想」と「配当予想」を確かめて。",calc8)}
       else if(prev!==null&&dps!==null&&epsF){res[8]="ok";setJ("j8","ok","減配・減益の予想は出ていません。",calc8)}
-      else setJ("j8","","前の期の一株配当と、EPSの予想の両方を入れてね（1の一株配当予想も必要）。",calc8);
-    } else setJ("j8","","前の期の一株配当と、EPSの予想を入れてね。");
+      else setJ("j8","","前の期と「予」の行の一株配当、2のEPSの予想を入れてね。",calc8);
+    } else setJ("j8","","いちばん下の2行の一株配当と、2のEPSの予想を入れてね。");
 
     // +2 フリーCFと配当
     var fcf=radio("fcf");
@@ -358,14 +388,42 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
     return res;
   }
 
-  // IR BANK link
+  // IR BANK link（コードなら決算まとめ、会社名なら検索）
   function updLink(){
-    var code=$("code").value.trim().toUpperCase();
-    var a=$("irlink");
-    if(/^[0-9][0-9A-Z]{3}$/.test(code)){a.href="https://irbank.net/"+code+"/results";a.setAttribute("aria-disabled","false")}
-    else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}
+    var code=$("code").value.trim().toUpperCase(),name=$("name").value.trim();
+    var a=$("irlink"),p=$("policyLink");
+    if(/^[0-9][0-9A-Z]{3}$/.test(code)){a.href="https://irbank.net/"+code+"/results";a.textContent="IR BANKで決算まとめを開く";a.setAttribute("aria-disabled","false")}
+    else if(name){a.href="https://irbank.net/search/"+encodeURIComponent(name);a.textContent="IR BANKで「"+name+"」を探す";a.setAttribute("aria-disabled","false")}
+    else{a.removeAttribute("href");a.textContent="IR BANKで決算まとめを開く";a.setAttribute("aria-disabled","true")}
+    var q=name||(/^[0-9][0-9A-Z]{3}$/.test(code)?code:"");
+    if(q){p.href="https://www.google.com/search?q="+encodeURIComponent(q+" 配当方針");p.textContent="「"+q+" 配当方針」で検索する";p.setAttribute("aria-disabled","false")}
+    else{p.removeAttribute("href");p.textContent="「配当方針」で検索する";p.setAttribute("aria-disabled","true")}
   }
   $("code").addEventListener("input",updLink);
+  $("name").addEventListener("input",updLink);
+
+  // 見る場所の図（IR BANKの画面を簡単にしたもの。数字は入れない）
+  var SECS=["ページの上","会社業績","財務状況","キャッシュ・フローの推移","配当推移"];
+  document.querySelectorAll(".map").forEach(function(m){
+    var cols=m.dataset.cols.split(","),hi=m.dataset.hi,hi2=m.dataset.hi2,t=m.dataset.t||"ページの上";
+    var cr=document.createElement("div");cr.className="crumb";
+    SECS.forEach(function(x,i){if(i)cr.appendChild(document.createTextNode("›"));var sp=document.createElement("span");sp.textContent=x;if(x===t)sp.className="on";cr.appendChild(sp)});
+    m.appendChild(cr);
+    var tb=document.createElement("table"),th=document.createElement("tr");
+    cols.forEach(function(c){var e=document.createElement("th");e.textContent=c;if(c===hi)e.className="hi";else if(c===hi2)e.className="hi2";th.appendChild(e)});
+    tb.appendChild(th);
+    var rows=m.dataset.top?[""]:["︙","2年前","1年前","直近の年"];
+    if(m.dataset.yo)rows.push("予");
+    rows.forEach(function(r){
+      var tr=document.createElement("tr");
+      var on=(m.dataset.top)||(m.dataset.last&&r==="直近の年")||(m.dataset.three&&/年/.test(r)&&r!=="︙")||(m.dataset.yo&&!m.dataset.three&&(r==="予"||r==="直近の年"));
+      if(on)tr.className="row-on";
+      cols.forEach(function(c,i){var e=document.createElement("td");e.textContent=(i===0&&!m.dataset.top)?r:"‥";if(c===hi)e.className="hi";else if(c===hi2)e.className="hi2";tr.appendChild(e)});
+      tb.appendChild(tr);
+    });
+    m.appendChild(tb);
+    var cap=document.createElement("div");cap.className="cap";cap.textContent="IR BANKの画面を簡単にした図（列は一部だけ。実際の数字ではありません）";m.appendChild(cap);
+  });
   document.getElementById("tab-check").addEventListener("input",judge);
   document.getElementById("tab-check").addEventListener("change",judge);
 
@@ -379,7 +437,7 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
     if(!code&&!name){$("saveMsg").textContent="銘柄コードか会社名を入れてから保存してね。";return}
     var l=load();if(l===null){$("saveMsg").textContent="このブラウザでは保存できませんでした（プライベートモードなど）。";return}
     var item={code:code,name:name,sector:sel.value,res:res,date:new Date().toISOString().slice(0,10)};
-    var i=l.findIndex(function(x){return x.code&&x.code===code});
+    var i=l.findIndex(function(x){return code?x.code===code:(!x.code&&x.name===name)});
     if(i>=0)l[i]=item;else l.push(item);
     $("saveMsg").textContent=store(l)?"保存しました。「候補リスト」で見られます。":"保存できませんでした。";
   });
@@ -393,7 +451,7 @@ footer{font-size:13px;color:var(--sub);margin-top:28px;line-height:1.8}
     if(l===null){body.textContent="このブラウザでは保存を使えません。";return}
     if(!l.length){body.textContent="まだありません。「1社をチェック」で判定して保存してね。";sb.textContent="―";return}
     var t=document.createElement("table");
-    t.innerHTML="<thead><tr><th>会社</th><th>業種</th><th>判定（1〜6・+1・+2）</th><th></th></tr></thead>";
+    t.innerHTML="<thead><tr><th>会社</th><th>業種</th><th>判定（ポイント1〜6・もう一歩①②）</th><th></th></tr></thead>";
     var tb=document.createElement("tbody");
     l.forEach(function(x,idx){
       var tr=document.createElement("tr");
